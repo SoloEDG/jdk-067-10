@@ -4,6 +4,7 @@ import { Mission } from '../features/goals';
 import { RelayStatus } from '../features/mechanisms';
 import { Timeline } from '../features/recording';
 import { Board, station } from '../features/scene';
+import { DiscReadout } from '../features/turntable';
 import { Controls } from './Controls';
 import { useRelay } from './useRelay';
 
@@ -25,7 +26,7 @@ export function Workspace() {
     <div className="game-layout">
       <section className="game-stage" aria-labelledby="stage-title">
         <header className="stage-head">
-          <div><h2 id="stage-title">{station.name}</h2><p>点选地板或用方向键移动 · 在信标旁按 E 互动</p></div>
+          <div><h2 id="stage-title">{station.name}</h2><p>点选地板或方向键移动 · F 信标互动 · Q/E 驱动转盘 · 跨缝占两拍，接缝占用时旋转推迟</p></div>
           {recording && <span className={'recording-indicator ' + (running ? 'running' : '')}>
             {recording.paused ? '已暂停' : recording.edit ? '正在重录' : '正在录制'}
           </span>}
@@ -33,16 +34,21 @@ export function Workspace() {
         </header>
         <Board level={station} world={world} active={active} route={route} interactive={running}
           onTile={point => dispatch({ type: 'route', point })} />
+        <DiscReadout level={station} world={world} />
         <div className="map-legend">
           <span><i className="legend-player" />当前角色</span>
           <span><i className="legend-ghost" />过去分身</span>
           <span><i className="legend-beacon" />信标</span>
           <span><i className="legend-exit">↗</i>出口</span>
+          <span><i className="legend-disc">↻</i>转盘（板格随转）</span>
+          <span><i className="legend-seam" />接缝</span>
         </div>
         <Controls active={active} world={world} total={tapes.length} recording={recording !== null}
           paused={recording?.paused ?? false} interval={recording?.edit?.interval}
           onStart={() => dispatch({ type: 'start' })} onPause={() => dispatch({ type: 'pause' })}
           onWait={() => dispatch({ type: 'wait-out' })} onInteract={() => dispatch({ type: 'queue', action: 'interact' })}
+          onRotateCw={() => dispatch({ type: 'queue', action: 'rotate-cw' })}
+          onRotateCcw={() => dispatch({ type: 'queue', action: 'rotate-ccw' })}
           onCancel={() => dispatch({ type: 'cancel-edit' })} />
         <p className="message" aria-live="polite">{session.message}</p>
       </section>

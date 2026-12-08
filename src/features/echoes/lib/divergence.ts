@@ -9,7 +9,8 @@ export function firstDivergence(
   const expected = tape.frames[tick - 1];
   if (!expected) return;
   if (!samePoint(expected.position, actual.position) ||
-      outcomeKey(expected.outcome) !== outcomeKey(actual.outcome)) {
+    outcomeKey(expected.outcome) !== outcomeKey(actual.outcome) ||
+    expected.rot !== actual.rot) {
     return { actor: tape.id, tick, expected, actual };
   }
 }
@@ -17,5 +18,6 @@ export function firstDivergence(
 function outcomeKey(outcome: Outcome) {
   if (outcome.kind === 'take') return outcome.kind + ':' + outcome.from;
   if (outcome.kind === 'gate') return outcome.kind + ':' + outcome.gate;
+  if (outcome.kind === 'rotate') return outcome.kind + ':' + outcome.rot;
   return outcome.kind;
 }

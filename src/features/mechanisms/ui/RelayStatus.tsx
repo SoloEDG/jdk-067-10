@@ -1,5 +1,5 @@
 import type { World } from '../../../shared/document';
-import { beaconTelemetry, gateTelemetry } from '../model/telemetry';
+import { beaconTelemetry, discTelemetry, gateTelemetry } from '../model/telemetry';
 
 export function RelayStatus({ world, active }: { world: World; active: number }) {
   return <section className="relay-status" aria-labelledby="relay-title">
@@ -13,5 +13,9 @@ export function RelayStatus({ world, active }: { world: World; active: number })
       <span className="circuit-badge beacon-badge">◆</span><span>信标</span>
       <strong data-testid="beacon-status">{beaconTelemetry(world, active)}</strong>
     </div>
+    {discTelemetry(world).map(row => <div key={row.label} className="mechanism-row">
+      <span className="circuit-badge disc-badge">↻</span><span>{row.label}</span>
+      <strong data-testid={row.testid} className={row.alert ? 'alert' : row.powered ? 'powered' : ''}>{row.value}</strong>
+    </div>)}
   </section>;
 }

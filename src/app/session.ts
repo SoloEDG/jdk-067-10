@@ -46,7 +46,7 @@ export function sessionReducer(session: Session, command: Command): Session {
       if (!recording || recording.paused) return session;
       const world = recording.turn.world;
       const actor = world.actors[recording.active - 1];
-      const path = routeTo(station, world.gates, actor.position, command.point);
+      const path = routeTo(station, world, actor.position, command.point);
       if (!path) return { ...session, recording: { ...recording, queue: [] }, message: '路线受阻。请等分身开启闸门。' };
       return { ...session, recording: { ...recording, queue: path }, message: '' };
     }

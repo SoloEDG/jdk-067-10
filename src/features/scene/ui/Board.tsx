@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import type { Gate, Level, Point, World } from '../../../shared/document';
 import { samePoint } from '../../../shared/grid';
 import { Cells } from './Cells';
+import { DiscOverlay } from '../../turntable';
 
 const styles = (point: Point) => ({
   '--x': point.x + 1,
@@ -17,9 +18,10 @@ export function Board({ level, world, active, interactive, route, onTile }: {
   onTile: (point: Point) => void;
 }) {
   return <div className="board" style={{ '--cols': level.map[0].length, '--rows': level.map.length } as CSSProperties}
-    aria-label="双门中继站地图">
+    aria-label="转盘中继站地图">
     <Cells level={level} interactive={interactive} onTile={onTile} />
-    {(['A', 'B'] as const).map(id => <PlateAndGate key={id} world={world} level={level} id={id} />)}
+    <DiscOverlay level={level} world={world} />
+    {(['A', 'B'] as const).map(id => <GateMarker key={id} world={world} level={level} id={id} />)}
     <span className="marker spawn" style={styles(level.spawn)} aria-hidden="true"><i /></span>
     <span className="marker exit" style={styles(level.exit)} aria-hidden="true"><i>↗</i></span>
     {route.map(point => <i className="marker route" key={point.x + ':' + point.y} style={styles(point)} />)}
@@ -28,19 +30,19 @@ export function Board({ level, world, active, interactive, route, onTile }: {
       const overlap = world.actors.filter(other => samePoint(other.position, actor.position));
       const offset = (overlap.indexOf(actor) - (overlap.length - 1) / 2) * 23;
       const carrying = 'holder' in world.beacon && world.beacon.holder === actor.id;
-      return <span key={actor.id} className={'marker actor ' + (actor.id === active ? 'present' : 'ghost') + ' actor-' + actor.id}
+      return <span key={actor.id} className={'marker actor ' + (actor.id === active ? 'present' : 'ghost') + ' actor-' + actor.id
+        + (actor.crossing ? ' crossing' : '')}
         style={{ ...styles(actor.position), '--offset': offset + '%' } as CSSProperties}
-        aria-label={`第 ${actor.id} 轮位于 ${actor.position.x},${actor.position.y}${carrying ? '，手持信标' : ''}`}
+        aria-label={`第 ${actor.id} 轮位于 ${actor.position.x},${actor.position.y}${actor.crossing ? '，正在跨越接缝' : ''}${carrying ? '，手持信标' : ''}`}
         data-testid={'actor-' + actor.id} data-x={actor.position.x} data-y={actor.position.y} data-carrying={carrying}>
         <i>{actor.id}{carrying && <b />}</i>
+        {actor.crossing && <em className="crossing-hint" />}
       </span>;
     })}
   </div>;
 }
 
-function PlateAndGate({ world, level, id }: { world: World; level: Level; id: Gate }) {
-  return <>
-    <span className={`marker plate circuit-${id} ${world.gates[id] ? 'powered' : ''}`} style={styles(level.plates[id])} aria-hidden="true"><i>{id}</i></span>
-    <span className={`marker gate circuit-${id} ${world.gates[id] ? 'powered' : ''}`} style={styles(level.gates[id])} aria-hidden="true"><i /></span>
-  </>;
+function GateMarker({ world, level, id }: { world: World; level: Level; id: Gate }) {
+  return <span className={`marker gate circuit-${id} ${world.gates[id] ? 'powered' : ''}`}
+    style={styles(level.gates[id])} aria-hidden="true"><i /></span>;
 }

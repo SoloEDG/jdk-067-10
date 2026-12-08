@@ -3,8 +3,8 @@ import type { World } from '../shared/document';
 import type { ComponentProps } from 'react';
 import type { Interval } from '../features/recording';
 
-export function Controls({ active, world, total, recording, paused, interval, onStart, onPause, onWait,
-  onInteract, onCancel }: {
+export function Controls({ active, world, total, recording, paused, interval, onStart, onPause,
+  onWait, onInteract, onRotateCw, onRotateCcw, onCancel }: {
   active: number;
   world: World;
   total: number;
@@ -15,6 +15,8 @@ export function Controls({ active, world, total, recording, paused, interval, on
   onPause: ComponentProps<'button'>['onClick'];
   onWait: ComponentProps<'button'>['onClick'];
   onInteract: ComponentProps<'button'>['onClick'];
+  onRotateCw: ComponentProps<'button'>['onClick'];
+  onRotateCcw: ComponentProps<'button'>['onClick'];
   onCancel: ComponentProps<'button'>['onClick'];
 }) {
   const limit = interval?.end ?? roundTicks;
@@ -26,7 +28,9 @@ export function Controls({ active, world, total, recording, paused, interval, on
     </div>
     <div className="control-actions">
       {recording ? <>
-        <button type="button" className="primary" disabled={paused} onClick={onInteract}>信标互动 <kbd>E</kbd></button>
+        <button type="button" className="primary" disabled={paused} onClick={onInteract}>信标互动 <kbd>F</kbd></button>
+        <button type="button" className="secondary" disabled={paused} onClick={onRotateCcw}>转盘逆时针 <kbd>Q</kbd></button>
+        <button type="button" className="secondary" disabled={paused} onClick={onRotateCw}>转盘顺时针 <kbd>E</kbd></button>
         <button type="button" className="secondary" onClick={onPause}>{paused ? '继续' : '暂停'}</button>
         <button type="button" className="secondary" onClick={onWait}>{interval ? '原地等待至选段结束' : '原地等待至本轮结束'}</button>
         {interval && <button type="button" onClick={onCancel}>取消重录</button>}

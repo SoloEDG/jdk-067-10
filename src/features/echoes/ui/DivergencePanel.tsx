@@ -11,6 +11,9 @@ function describe(outcome: Outcome) {
     case 'pick': return '拾取地面信标';
     case 'drop': return '放下信标';
     case 'move': return '前进一格';
+    case 'cross': return '跨越转盘接缝';
+    case 'rotate': return outcome.rot > 0 ? '转盘顺时针转九十度' : '转盘逆时针转九十度';
+    case 'rot-denied': return '在环廊上无法驱动转盘';
     case 'wait': return '原地等待';
   }
 }

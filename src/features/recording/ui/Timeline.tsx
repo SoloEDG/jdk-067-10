@@ -18,7 +18,7 @@ export function Timeline({ tapes, live, active, selected, tick, running, onSelec
   return <section className="timeline" aria-labelledby="recording-title">
     <header className="timeline-header">
       <div><h2 id="recording-title">动作录制</h2><p>每一步 0.25 秒</p></div>
-      <div className="timeline-legend"><span><i />移动</span><span><i />信标互动</span></div>
+      <div className="timeline-legend"><span><i />移动</span><span><i />信标互动</span><span><i className="legend-rotate" />转盘</span></div>
     </header>
     <div className="axis" aria-hidden="true">
       <span>0 秒</span><span>3 秒</span><span>6 秒</span><span>9 秒</span><span>12 秒</span><span>15 秒</span>
@@ -34,7 +34,9 @@ export function Timeline({ tapes, live, active, selected, tick, running, onSelec
         <div className="track-strip" aria-hidden="true">
           {Array.from({ length: roundTicks }, (_, index) => {
             const frame = frames?.[index];
-            const type = frame?.action === 'interact' ? ' interaction' : frame?.action === 'wait' ? ' wait' : '';
+            const type = frame?.action === 'interact' ? ' interaction'
+              : frame?.action === 'wait' ? ' wait'
+              : frame?.action === 'rotate-cw' || frame?.action === 'rotate-ccw' ? ' rotation' : '';
             return <i key={index} className={'track-tick' + (frame ? ' recorded' : '') + type} />;
           })}
           {(selected === id || (selected === null && active === id)) && <span className="playhead"
